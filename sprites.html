@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Sprite gallery</title>
+<style>
+body{margin:0;background:#1b1d22;color:#ddd;font:13px "Segoe UI",sans-serif;padding:12px}
+h2{font-size:14px;margin:14px 0 6px;color:#ffd86a}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.cell{background:#4f8f3a;padding:6px;border-radius:4px;text-align:center}
+.cell.dark{background:#2a2a40}.cell.snow{background:#dfe9f2}
+canvas{image-rendering:pixelated;display:block}
+small{display:block;color:#fff;margin-top:3px;text-shadow:0 1px 2px #000}
+</style></head><body>
+<div id="out"></div>
+<script src="js/data.js"></script>
+<script src="js/gfx.js"></script>
+<script>
+const Q_ = new URLSearchParams(location.search), Z_ = +(Q_.get('s') || 3), ONLY = Q_.get('only'), out = document.getElementById('out');
+function sec(t) { if (ONLY && !t.toLowerCase().includes(ONLY)) return document.createElement('div'); const h = document.createElement('h2'); h.textContent = t; out.appendChild(h); const r = document.createElement('div'); r.className = 'row'; out.appendChild(r); return r; }
+function show(row, img, label, sc, cls) {
+  sc = (sc || 3) * Z_ / 3; const d = document.createElement('div'); d.className = 'cell ' + (cls || '');
+  const c = document.createElement('canvas'); c.width = img.width * sc; c.height = img.height * sc;
+  const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(img, 0, 0, c.width, c.height);
+  d.appendChild(c); const s = document.createElement('small'); s.textContent = label; d.appendChild(s); row.appendChild(d);
+}
+let r = sec('Người chơi theo cảnh giới (xuống / ngang / lên, 4 khung)');
+ROBES.forEach((rb, i) => { for (const dir of ['down', 'side', 'up']) for (let f = 0; f < 4; f++) show(r, humanSprite(dir, f, rb, '#e8c040', '#2a1d1a', { hat: i >= 4 ? 'crown' : '' }), dir[0] + f); });
+r = sec('NPC + Tâm ma');
+show(r, humanSprite('down', 0, '#e8e8f0', '#e8c040', '#e8e8e8', { beard: 1 }), 'trưởng lão');
+show(r, humanSprite('down', 0, '#3aa86a', '#e8c040', '#3a2a2a', { fem: 1 }), 'dược sư');
+show(r, humanSprite('down', 0, '#8a4a2a', '#e8c040', '#2a2020', { beard: 1, apron: 1 }), 'thợ rèn');
+show(r, humanSprite('side', 0, '#2a1036', '#a040ff', '#0a0010'), 'tâm ma');
+r = sec('Yêu thú (2 khung)');
+for (const k in MOB) { const m = MOB[k]; if (m.sc) continue; for (let f = 0; f < 2; f++) show(r, mobSprite(m.sh, m.c, f, m.x, m.g), m.n + ' ' + f); }
+r = sec('Linh thú');
+for (const p of PETS) for (let f = 0; f < 2; f++) show(r, p.k === 'fox' ? mobSprite('quad', p.c, f, 'fox') : p.k === 'bird' ? mobSprite('bird', p.c, f) : mobSprite('rabbit', p.c, f), p.k + f);
+r = sec('Boss (2 khung, vẽ kích thước thật)');
+for (const k of ['b1', 'b2', 'b3', 'b4', 'b5']) for (let f = 0; f < 2; f++) show(r, bossSprite(k, f), BOSS[k].n + " " + f, 2, k === 'b5' || k === 'b4' ? 'dark' : '');
+r = sec('Cây');
+for (const k of ['oak', 'sakura', 'autumn', 'swamp', 'pine', 'dead', 'crystal']) for (let v = 0; v < 2; v++) show(r, treeSprite(k, v), k);
+show(r, treeSprite('snowpine', 0), 'snowpine', 3, 'snow');
+r = sec('Nhà');
+for (const [rf, k] of [['#2f8a72', 'shop'], ['#2f7f86', 'hall'], ['#7a3a2e', 'forge'], ['#4e5a68', ''], ['#2f7f86', 'pagoda'], ['#2f7f86', 'pavilion'], ['#888', 'lantern'], ['#2f7f86', 'lau'], ['#2f7f86', 'gate'], ['#888', 'stele'], ['#888', 'cauldron']]) show(r, houseSprite(rf, k), k || 'nhà', 2);
+r = sec('Vật phẩm');
+show(r, herbSprite('#ff6ad0'), 'herb'); show(r, stoneSprite(), 'stone');
+</script>
+</body></html>

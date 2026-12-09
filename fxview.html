@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Xem FX chiêu thức</title>
+<style>body{margin:0;background:#1b2418;color:#eee;font:13px sans-serif}canvas{display:block}</style></head>
+<body>
+<canvas id="c"></canvas>
+<script src="js/skillfx.js"></script>
+<script>
+// bảng xem mọi hoạt ảnh trong atlas FX chiêu thức, chạy lặp; ?s=2 tỉ lệ, ?add=0 tắt hòa sáng
+const q = new URLSearchParams(location.search), Z = +(q.get('s') || 2), ADD = q.get('add') !== '0';
+const IMS = ['assets/fx/skill.webp', 'assets/fx/realm.webp'].map(u => { const i = new Image(); i.src = u; return i; });
+const c = document.getElementById('c'), g = c.getContext('2d'), keys = Object.keys(SKFX), CW = 120, CH = 130, COLS = 6;
+c.width = CW * COLS * Z; c.height = Math.ceil(keys.length / COLS) * CH * Z;
+function frame(t) {
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#2f4a26'; g.fillRect(0, 0, c.width, c.height);
+  g.scale(Z, Z);
+  keys.forEach((k, n) => {
+    const S = SKFX[k], x0 = (n % COLS) * CW, y0 = Math.floor(n / COLS) * CH;
+    g.fillStyle = n % 2 ? '#3a5a2e' : '#34532a'; g.fillRect(x0, y0, CW, CH);
+    const ok = S.f.map((f, j) => f[2] ? j : -1).filter(j => j >= 0), i = ok[Math.floor(t / 1000 * 14) % ok.length], f = S.f[i], im = IMS[S.a || 0];
+    const sc = Math.min(1, (CW - 10) / Math.max(S.w || f[2], 1), (CH - 24) / Math.max(S.h || f[3], 1));
+    g.save(); g.translate(x0 + CW / 2, y0 + CH / 2 + 6); g.scale(sc, sc); if (ADD) g.globalCompositeOperation = 'lighter';
+    g.drawImage(im, f[0], f[1], f[2], f[3], f[4], f[5], f[2], f[3]); g.restore();
+    g.fillStyle = '#fff'; g.fillText(`${k} ${i + 1}/${S.f.length}`, x0 + 4, y0 + 12);
+  });
+  requestAnimationFrame(frame);
+}
+Promise.all(IMS.map(i => i.decode())).then(() => requestAnimationFrame(frame));
+</script>
+</body></html>
