@@ -310,11 +310,35 @@ function openChar() {
   <div class="eqlist">${eq}</div></div>
   <div class="cright"><div class="stats">${st.map(([a, b]) => `<div class="sl"><span>${a}</span><b>${b}</b></div>`).join('')}</div>
   ${grades ? `<div class="grades">Phẩm đột phá: ${grades}</div>` : ''}
-  <div class="petbox">${pet ? `<b style="color:${RAR[S.pet.q].c}">${pet.n}</b> · ${RAR[S.pet.q].n}<br><small>${pet.d}</small>` : '<small>Chưa có linh thú. Hạ boss hoặc mua Linh Thú Đản ở Dược Sư để ấp.</small>'}</div></div></div>`;
+  <div class="petbox">${pet ? `<b style="color:${RAR[S.pet.q].c}">${pet.n}</b> · ${RAR[S.pet.q].n}<br><small>${pet.d}</small>` : '<small>Chưa có linh thú. Hạ boss hoặc mua Linh Thú Đản ở Dược Sư để ấp.</small>'}</div>
+  <div class="giftbox"><input id="giftin" placeholder="Mã quà tặng" maxlength="24" autocomplete="off"><button class="pri" onclick="redeem($('#giftin').value)">Nhận</button></div></div></div>`;
   openModal('Nhân Vật', html, 'wide');
   const c = $('#cport'), g = c.getContext('2d'); g.imageSmoothingEnabled = false;
   if (!drawFull(c, myParts())) g.drawImage(humanSprite('down', 0, ROBES[r], '#e8c040', '#2a1d1a', { hat: r >= 4 ? 'crown' : '' }), 0, 0, 16, 22, 20, 18, 120, 165);
   bindTips($('#mbody'));
+}
+// ===== MÃ QUÀ =====
+// TIENMAX: lên thẳng Chân Tiên (mở đủ 3 chiêu), đủ 4 món Thiên phẩm +15 và binh khí Thiên phẩm của cả 5 hệ để đổi chiêu
+const GIFTS = {
+  TIENMAX() {
+    S.L = 20; S.exp = 0;
+    S.grades = [4, 8, 12, 16, 20].map(L => ({ L, g: 9 }));
+    const k = wt(), up = it => (it.plus = 15, it);
+    for (const s of SLOTS) S.eq[s] = up(genItem(s, 20, 4, s === 'weapon' ? k : undefined));
+    let n = 0;
+    for (const w of WEP_KEYS) if (w !== k && !S.gear.some(it => it.slot === 'weapon' && it.wt === w && it.L >= 20 && it.rar >= 4)) {
+      if (S.gear.length >= 40) break; S.gear.push(up(genItem('weapon', 20, 4, w))); n++;
+    }
+    return 'Phi thăng Chân Tiên · trang bị Thiên phẩm +15' + (n ? ` · ${n} binh khí khác trong túi` : '');
+  },
+};
+function redeem(code) {
+  const f = GIFTS[String(code || '').trim().toUpperCase()];
+  if (!f) { toast('Mã quà không đúng.'); return; }
+  const msg = f(); calcStats(); S.hp = STAT.hp; S.mp = STAT.mp;
+  if (typeof LOOKCOL !== 'undefined') LOOKCOL = lookColors();
+  fxLevelUp(true); fxBreakRealm(realmOf(S.L)); sfx('level');
+  save(); buildHUD(); updateHUD(); openChar(); toast(msg);
 }
 function unequip(slot) {
   if (S.gear.length >= 40) { toast('Túi đầy!'); return; }
